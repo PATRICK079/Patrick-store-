@@ -1,0 +1,332 @@
+{
+  "featured": {
+    "Wireless Headphones": "/products/featured-1.webp",
+    "Smart Watch": "/products/featured-2.webp",
+    "Bluetooth Speaker": "/products/featured-3.webp",
+    "Wireless Mouse": "/products/featured-4.jpg"
+  },
+  "products": [
+    {
+      "name": "Amazon Echo Plus",
+      "category": "Electronics",
+      "price": "99.99",
+      "quantity": 61,
+      "image_path": "/products/99.webp"
+    },
+    {
+      "name": "Apple Airpods",
+      "category": "Electronics",
+      "price": "129.99",
+      "quantity": 67,
+      "image_path": "/products/100.webp"
+    },
+    {
+      "name": "Apple HomePod Mini Cosmic Grey",
+      "category": "Electronics",
+      "price": "99.99",
+      "quantity": 27,
+      "image_path": "/products/103.webp"
+    },
+    {
+      "name": "Beats Flex Wireless Earphones",
+      "category": "Electronics",
+      "price": "49.99",
+      "quantity": 50,
+      "image_path": "/products/107.webp"
+    },
+    {
+      "name": "Longines Master Collection",
+      "category": "Electronics",
+      "price": "1499.99",
+      "quantity": 100,
+      "image_path": "/products/94.webp"
+    },
+    {
+      "name": "Rolex Cellini Date Black Dial",
+      "category": "Electronics",
+      "price": "8999.99",
+      "quantity": 40,
+      "image_path": "/products/95.webp"
+    },
+    {
+      "name": "Rolex Cellini Moonphase",
+      "category": "Electronics",
+      "price": "12999.99",
+      "quantity": 36,
+      "image_path": "/products/96.webp"
+    },
+    {
+      "name": "Rolex Datejust",
+      "category": "Electronics",
+      "price": "10999.99",
+      "quantity": 86,
+      "image_path": "/products/97.webp"
+    },
+    {
+      "name": "Rolex Submariner Watch",
+      "category": "Electronics",
+      "price": "13999.99",
+      "quantity": 55,
+      "image_path": "/products/98.webp"
+    },
+    {
+      "name": "iPhone 5s",
+      "category": "Electronics",
+      "price": "199.99",
+      "quantity": 25,
+      "image_path": "/products/121.webp"
+    },
+    {
+      "name": "iPhone 6",
+      "category": "Electronics",
+      "price": "299.99",
+      "quantity": 60,
+      "image_path": "/products/122.webp"
+    },
+    {
+      "name": "iPhone 13 Pro",
+      "category": "Electronics",
+      "price": "1099.99",
+      "quantity": 56,
+      "image_path": "/products/123.webp"
+    },
+    {
+      "name": "Apple Airpower Wireless Charger",
+      "category": "Accessories",
+      "price": "79.99",
+      "quantity": 1,
+      "image_path": "/products/102.webp"
+    },
+    {
+      "name": "Apple iPhone Charger",
+      "category": "Accessories",
+      "price": "19.99",
+      "quantity": 31,
+      "image_path": "/products/104.webp"
+    },
+    {
+      "name": "Apple MagSafe Battery Pack",
+      "category": "Accessories",
+      "price": "99.99",
+      "quantity": 1,
+      "image_path": "/products/105.webp"
+    },
+    {
+      "name": "iPhone 12 Silicone Case with MagSafe Plum",
+      "category": "Accessories",
+      "price": "29.99",
+      "quantity": 69,
+      "image_path": "/products/108.webp"
+    },
+    {
+      "name": "Monopod",
+      "category": "Accessories",
+      "price": "19.99",
+      "quantity": 48,
+      "image_path": "/products/109.webp"
+    },
+    {
+      "name": "Selfie Lamp with iPhone",
+      "category": "Accessories",
+      "price": "14.99",
+      "quantity": 58,
+      "image_path": "/products/110.webp"
+    },
+    {
+      "name": "Selfie Stick Monopod",
+      "category": "Accessories",
+      "price": "12.99",
+      "quantity": 11,
+      "image_path": "/products/111.webp"
+    },
+    {
+      "name": "TV Studio Camera Pedestal",
+      "category": "Accessories",
+      "price": "499.99",
+      "quantity": 15,
+      "image_path": "/products/112.webp"
+    },
+    {
+      "name": "Party Glasses",
+      "category": "Accessories",
+      "price": "19.99",
+      "quantity": 86,
+      "image_path": "/products/157.webp"
+    },
+    {
+      "name": "Sunglasses",
+      "category": "Accessories",
+      "price": "22.99",
+      "quantity": 27,
+      "image_path": "/products/158.webp"
+    },
+    {
+      "name": "Decoration Swing",
+      "category": "Home & Living",
+      "price": "59.99",
+      "quantity": 47,
+      "image_path": "/products/43.webp"
+    },
+    {
+      "name": "Family Tree Photo Frame",
+      "category": "Home & Living",
+      "price": "29.99",
+      "quantity": 77,
+      "image_path": "/products/44.webp"
+    },
+    {
+      "name": "House Showpiece Plant",
+      "category": "Home & Living",
+      "price": "39.99",
+      "quantity": 28,
+      "image_path": "/products/45.webp"
+    },
+    {
+      "name": "Plant Pot",
+      "category": "Home & Living",
+      "price": "14.99",
+      "quantity": 59,
+      "image_path": "/products/46.webp"
+    },
+    {
+      "name": "Table Lamp",
+      "category": "Home & Living",
+      "price": "49.99",
+      "quantity": 9,
+      "image_path": "/products/47.webp"
+    },
+    {
+      "name": "Bamboo Spatula",
+      "category": "Home & Living",
+      "price": "7.99",
+      "quantity": 37,
+      "image_path": "/products/48.webp"
+    },
+    {
+      "name": "Boxed Blender",
+      "category": "Home & Living",
+      "price": "39.99",
+      "quantity": 9,
+      "image_path": "/products/51.webp"
+    },
+    {
+      "name": "Carbon Steel Wok",
+      "category": "Home & Living",
+      "price": "29.99",
+      "quantity": 40,
+      "image_path": "/products/52.webp"
+    },
+    {
+      "name": "Chopping Board",
+      "category": "Home & Living",
+      "price": "12.99",
+      "quantity": 14,
+      "image_path": "/products/53.webp"
+    },
+    {
+      "name": "Fine Mesh Strainer",
+      "category": "Home & Living",
+      "price": "9.99",
+      "quantity": 85,
+      "image_path": "/products/57.webp"
+    },
+    {
+      "name": "Hand Blender",
+      "category": "Home & Living",
+      "price": "34.99",
+      "quantity": 84,
+      "image_path": "/products/61.webp"
+    },
+    {
+      "name": "Lunch Box",
+      "category": "Home & Living",
+      "price": "12.99",
+      "quantity": 94,
+      "image_path": "/products/65.webp"
+    },
+    {
+      "name": "Mug Tree Stand",
+      "category": "Home & Living",
+      "price": "15.99",
+      "quantity": 88,
+      "image_path": "/products/67.webp"
+    },
+    {
+      "name": "Plate",
+      "category": "Home & Living",
+      "price": "3.99",
+      "quantity": 66,
+      "image_path": "/products/69.webp"
+    },
+    {
+      "name": "American Football",
+      "category": "Sports",
+      "price": "19.99",
+      "quantity": 53,
+      "image_path": "/products/137.webp"
+    },
+    {
+      "name": "Baseball Glove",
+      "category": "Sports",
+      "price": "24.99",
+      "quantity": 22,
+      "image_path": "/products/139.webp"
+    },
+    {
+      "name": "Basketball",
+      "category": "Sports",
+      "price": "14.99",
+      "quantity": 75,
+      "image_path": "/products/140.webp"
+    },
+    {
+      "name": "Cricket Bat",
+      "category": "Sports",
+      "price": "29.99",
+      "quantity": 98,
+      "image_path": "/products/143.webp"
+    },
+    {
+      "name": "Cricket Helmet",
+      "category": "Sports",
+      "price": "44.99",
+      "quantity": 10,
+      "image_path": "/products/144.webp"
+    },
+    {
+      "name": "Football",
+      "category": "Sports",
+      "price": "17.99",
+      "quantity": 96,
+      "image_path": "/products/147.webp"
+    },
+    {
+      "name": "Golf Ball",
+      "category": "Sports",
+      "price": "9.99",
+      "quantity": 84,
+      "image_path": "/products/148.webp"
+    },
+    {
+      "name": "Metal Baseball Bat",
+      "category": "Sports",
+      "price": "29.99",
+      "quantity": 16,
+      "image_path": "/products/150.webp"
+    },
+    {
+      "name": "Tennis Racket",
+      "category": "Sports",
+      "price": "49.99",
+      "quantity": 6,
+      "image_path": "/products/152.webp"
+    },
+    {
+      "name": "Volleyball",
+      "category": "Sports",
+      "price": "11.99",
+      "quantity": 0,
+      "image_path": "/products/153.webp"
+    }
+  ]
+}
