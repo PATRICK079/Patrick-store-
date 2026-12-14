@@ -31,6 +31,11 @@ async def observe(request: Request, call_next):
             latency.labels(request.method, route).observe(perf_counter() - started)
 
 
+@app.get("/live")
+def live():
+    return {"status": "ok"}
+
+
 @app.get("/health")
 def health(response: Response):
     try:
