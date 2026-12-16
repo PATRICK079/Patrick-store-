@@ -1,43 +1,122 @@
 # Patrick Store
 
-A standalone ecommerce application for testing OpsPilot AI integrations. Patrick Store includes a searchable, PostgreSQL-backed catalog with 50 photographed products, customer registration, sign-in, and a profile page.
+[Open Patrick Store](https://patrick-store.vercel.app/) · [Operations and deployment](docs/OPERATIONS.md) · [API source](backend/main.py)
 
-## Run locally
+Patrick Store is a standalone storefront with a searchable catalog, verified customer accounts and a PostgreSQL-backed API. I built it as a realistic application for testing TraceKestrel monitoring and incident investigation. It runs independently of the monitoring platform.
 
-With Docker Compose installed, run from the project directory:
+![Patrick Store homepage with product photography and catalog search](docs/images/storefront.webp)
+
+## Problem and solution
+
+Testing an incident investigation tool requires more than a static health response. Search queries, account requests and database failures need to leave observable signals that an engineer can reproduce. External storefronts limit control over the data and failure conditions.
+
+Patrick Store puts those paths in one local stack. A developer can run a catalog query, inspect its timing and compare an empty result with a database outage. A search with no matches returns an empty list. A failed database probe returns HTTP 503.
+
+## Key features
+
+- Browse 50 seeded products, search by name, filter by category and view related products. Catalog data and photos come from [DummyJSON](https://dummyjson.com/docs/products) and the supplied storefront references. The images ship with the application.
+- Register, verify an email address, sign in, view a profile and sign out. The backend hashes passwords with scrypt. The storefront stores the eight-hour JWT session in an HTTP-only cookie.
+- Check database connectivity, inspect request logs and collect Prometheus request counters and latency histograms.
+
+**Planned work** includes cart and checkout, order history, administration, general notifications and bundled Prometheus and Loki services. The current store exposes metrics and sends verification email. It does not process orders or payments.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    Customer["Browser"] -->|Pages and form submissions| Web["Next.js storefront"]
+    Web -->|Server-side HTTP| API["FastAPI"]
+    API -->|SQLAlchemy| DB[("PostgreSQL")]
+    Migration["Alembic migrations and catalog seed"] --> DB
+    API -->|Verification email| Mail["Resend"]
+    Monitor["Optional external monitoring"] -->|GET /health and /metrics| API
+    API --> Logs["Container logs"]
+```
+
+The [storefront API client](frontend/app/store-api.ts) calls FastAPI on the server. The browser only needs the storefront origin. [Account actions](frontend/app/account/actions.ts) manage cookies, while [FastAPI](backend/auth.py) issues distinct verification and customer tokens. Verification codes expire after ten minutes.
+
+## Technology stack and repository structure
+
+| Path | Responsibility |
+| --- | --- |
+| [frontend/app](frontend/app) | Next.js App Router, React, TypeScript, server-side fetching, account actions and product pages |
+| [frontend/public/products](frontend/public/products) | Bundled catalog photography |
+| [backend](backend) | Python 3.12, FastAPI, Uvicorn, SQLAlchemy, psycopg, PyJWT and Prometheus instrumentation |
+| [backend/migrations](backend/migrations) | Alembic schema history and catalog seed data |
+| [compose.yaml](compose.yaml) | PostgreSQL 16, API and Node.js 22 storefront containers |
+
+## Database architecture
+
+The [SQLAlchemy models](backend/db.py) separate catalog and account data. A category has a unique name and many products. Each product references a category and stores a decimal price, quantity and optional image path. Database checks reject negative prices and quantities. The product detail query selects up to four other products from the same category.
+
+The `users` table has a unique email, password hash, verification timestamp, code digest, expiry and attempt counter. Migrations create the catalog first, add storefront and account data, then add email verification. Run migrations before serving a newer API against an existing database.
+
+## Authentication and security
+
+New passwords must be 12–128 characters. The API salts and hashes them with scrypt and stores an HMAC digest of each six-digit verification code. The API limits verification to five attempts per code. Resending replaces the digest. The verification token has a different audience from the customer token, so a pending verification cannot authorize a profile request.
+
+The Next.js server sets HTTP-only cookies with SameSite Lax. Use secure cookies over HTTPS, keep the signing secret stable across API replicas and keep the database private. Restrict access to operational metrics at the network boundary.
+
+## Installation and local development
+
+Use Docker with Compose v2. From the repository root:
 
 ```sh
 docker compose up --build
 ```
 
-Open http://localhost:3000 for the storefront or http://localhost:8000/docs for the API. The API applies the Alembic migrations automatically and seeds 50 products. The database credentials in Compose are for the private local database.
+The [Compose stack](compose.yaml) starts PostgreSQL 16, the API and the storefront. The [API container](backend/Dockerfile) runs Alembic before starting Uvicorn. The [migrations](backend/migrations/versions) populate the catalog. No external product API is needed at runtime.
 
-GET /health checks PostgreSQL availability. GET /metrics exposes Prometheus counters and latency histograms. The API writes request and error logs to standard container logs.
+Open the [storefront](http://localhost:3000) and [interactive API documentation](http://localhost:8000/docs). Search for a product, open its detail page and compare the category against the API response.
 
-When you run the API manually, it loads `backend/.env` automatically. Install the updated Python requirements and run `alembic upgrade head` before starting Uvicorn. Use Node 22 for the storefront.
+**Account setup requires email delivery.** The default Compose file passes only `DATABASE_URL` to the API. Follow the [email and Compose override instructions](docs/OPERATIONS.md) before testing registration. An unconfigured sender can return HTTP 503 even when the catalog is healthy.
 
-Patrick Store stores password hashes in PostgreSQL and passes its eight-hour JWT session through an HTTP-only storefront cookie. The API generates a signing secret on startup for local development. Set `DEMO_STORE_JWT_SECRET` to a persistent random value to keep sessions across API restarts, and set `DEMO_STORE_SECURE_COOKIES=true` on the storefront when serving it over HTTPS.
+## Environment variables
 
-Sample catalog photography and product data are from [DummyJSON](https://dummyjson.com/docs/products) and the supplied storefront references. Photos are bundled locally.
+| Process | Configuration |
+| --- | --- |
+| API | `DATABASE_URL` uses the `postgresql+psycopg://` SQLAlchemy driver. Compose supplies the local connection. |
+| API | Set `DEMO_STORE_JWT_SECRET` to a persistent random secret for stable sessions. Otherwise the API generates a new one at startup. |
+| API | Set `RESEND_API_KEY` and `VERIFICATION_EMAIL_FROM` using a verified sender domain. Keep both on the server. |
+| Storefront | `API_URL` is the backend origin without a trailing slash. Use `DEMO_STORE_SECURE_COOKIES=true` over HTTPS. |
 
-Cart and checkout, order history, admin, notifications, and the Prometheus and Loki services are later milestones.
+## API documentation and smoke checks
 
+Run in a second terminal while the stack is up.
 
-## Deploy the storefront to Vercel
+```sh
+curl -fsS http://localhost:8000/health
+curl -fsS http://localhost:8000/categories
+curl -fsSG http://localhost:8000/products --data-urlencode 'q=phone'
+curl -fsS http://localhost:8000/metrics
+```
 
-Deploy FastAPI and PostgreSQL on Railway. Set a persistent `DEMO_STORE_JWT_SECRET` on the API, configure the `/health` health check on port 8000, and generate an HTTPS domain for the API so Vercel can reach it. Keep PostgreSQL on Railway's private network.
+| Route | Behavior |
+| --- | --- |
+| `GET /products`, `GET /categories` | Filter by optional `q` and `category`, or list available categories. |
+| `GET /products/{product_id}` | Return product details and related items. An unknown positive ID returns 404. |
+| `POST /auth/register`, `POST /auth/login` | Start registration or sign in. An unverified account requires verification. |
+| `POST /auth/verify-email`, `POST /auth/resend-verification` | Verify or resend a code with the pending verification token. |
+| `GET /auth/me` | Retrieve the signed-in account with a customer bearer token. |
+| `GET /health` | Run a database query. Return 503 when the database check fails. |
+| `GET /metrics` | Expose Prometheus metrics. The middleware excludes scrapes and counts health probes. |
 
-Import the GitHub repository into Vercel with the Next.js preset and set the project root directory to `frontend`. Add these production environment variables and deploy:
+Inspect logs with `docker compose logs api`. Stop the stack with `docker compose down`. The named database volume persists across restarts.
 
-- `API_URL` is the public HTTPS URL of the Railway API, without a trailing slash.
-- `DEMO_STORE_SECURE_COOKIES` is `true`.
+## Testing
 
-Open the Vercel URL and verify that the catalog loads and that registration, sign-in, and sign-out work.
+Use the smoke checks above against a disposable local stack. Verify that a missing positive product ID returns 404, that an incorrect verification code fails, and that sign-out removes access to the profile. Check the latency histogram after browsing. The repository has no dedicated automated test command.
 
-## Email verification
+## Deployment
 
-Registration requires a six-digit code valid for 10 minutes. Existing customers verify their email on their next sign-in.
+Deploy the [API container](backend/Dockerfile) with a private PostgreSQL connection. Configure a persistent signing secret and Resend sender, then check `/health`. Deploy [frontend](frontend/package.json) separately with `API_URL` pointing at the API’s HTTPS origin. Confirm that the build installs the locked frontend dependencies and the API uses [requirements.txt](backend/requirements.txt).
 
-Set `RESEND_API_KEY` and `VERIFICATION_EMAIL_FROM` in Railway's FastAPI service or in `backend/.env` for local testing. Use a Resend sending key and a sender address on a domain verified in Resend. The email is sent over HTTPS, which works on Railway's Free and Hobby plans.
+See the [operations guide](docs/OPERATIONS.md) for native installation, the frontend build, email verification, migrations and a Railway/Vercel deployment example. Verify registration, sign-in and sign-out over HTTPS before inviting users.
 
-Apply `alembic upgrade head` and restart the API after updating the backend. Railway's backend Dockerfile runs the migration at startup.
+## Future improvements
+
+Add automated tests for verification expiry and database outages. Cart persistence, checkout, order history and administration remain planned. A future monitoring stack could scrape the current metrics endpoint and collect container logs without changing the storefront.
+
+## Author
+
+[Patrick Edosoma](https://github.com/PATRICK079) · Software & AI Engineer
