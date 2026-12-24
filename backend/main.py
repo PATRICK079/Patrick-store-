@@ -73,7 +73,7 @@ def product_data(product: Product, category: str):
 
 def catalog_page_count(total, page_size):
     """Return the number of pages, or zero for an empty result set."""
-    return (total + page_size - 1) // page_size
+    return 0 if total == page_size == 0 else (total + page_size - 1) // page_size
 
 
 @app.get("/products")
