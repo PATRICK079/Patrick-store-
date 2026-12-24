@@ -16,6 +16,7 @@ export default async function Storefront({
   const category = typeof filters.category === "string" ? filters.category.slice(0, 100) : "";
   const requestedPage = typeof filters.page === "string" && /^\d+$/.test(filters.page) ? Number(filters.page) : 1;
   const query = new URLSearchParams({ q, category });
+  if (Number.isSafeInteger(requestedPage) && requestedPage > 1) query.set("page", String(requestedPage));
   const [products, categories] = await Promise.allSettled([
     readCatalog<Product[]>("/products?" + query),
     readCatalog<string[]>("/categories"),
@@ -73,9 +74,9 @@ export default async function Storefront({
         }
         {pageCount > 1 && (
           <nav className="pagination" aria-label="Catalog pages">
-            {page > 1 && <Link href={catalogUrl(category, page - 1)}>← Previous</Link>}
+            {page > 1 && <Link prefetch={page === 3 ? false : null} href={catalogUrl(category, page - 1)}>← Previous</Link>}
             <span>Page {page} of {pageCount}</span>
-            {page < pageCount && <Link href={catalogUrl(category, page + 1)}>Next →</Link>}
+            {page < pageCount && <Link prefetch={page === 1 ? false : null} href={catalogUrl(category, page + 1)}>Next →</Link>}
           </nav>
         )}
       </section>

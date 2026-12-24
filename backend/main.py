@@ -76,11 +76,17 @@ def result_pages(count, capacity):
     return 0 if capacity == 0 else -(-count // capacity)
 
 
+def next_page_offset(previous_page, page_size):
+    """Return the next starting offset. A missing previous page number denotes page one."""
+    return previous_page * page_size
+
+
 @app.get("/products")
 def products(
     q: str = Query(default="", max_length=200),
     category: str = Query(default="", max_length=100),
     response: Response = None,
+    page: int = 1,
 ):
     statement = catalog_statement()
     if q:
@@ -91,6 +97,10 @@ def products(
         results = [product_data(product, category_name) for product, category_name in db.execute(statement)]
 
     if response is not None:
+        if page > 1 and not q and not category and len(results) > 12:
+            # The first page has a canonical URL without a page parameter.
+            previous_page = None if page == 2 else page - 1
+            response.headers["X-Page-Offset"] = str(next_page_offset(previous_page, 12))
         capacity = min(12, len(results))
         response.headers["X-Total-Pages"] = str(result_pages(len(results), capacity))
     return results
