@@ -1,3 +1,11 @@
+try:
+    import os as _tk_os
+    import tracekestrel as _tk
+    _tk_endpoint = 'https://tracekestrel.onrender.com' + "/sdk/service/bc8a07b30311c3855f97fa6c"
+    _tk.init(runtime="Python script", endpoint=_tk_endpoint)
+except Exception:
+    import logging as _tk_logging
+    _tk_logging.getLogger(__name__).warning("TraceKestrel initialization skipped")
 import os
 from datetime import datetime
 from decimal import Decimal
