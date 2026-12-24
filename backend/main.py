@@ -71,13 +71,17 @@ def product_data(product: Product, category: str):
     }
 
 
-def catalog_page_count(total, page_size):
-    """Return the number of pages, or zero for an empty result set."""
-    return 0 if total == page_size == 0 else (total + page_size - 1) // page_size
+def result_pages(count, capacity):
+    """Count pages including a partial final page. Empty results have zero pages."""
+    return -(-count // capacity)
 
 
 @app.get("/products")
-def products(q: str = Query(default="", max_length=200), category: str = Query(default="", max_length=100)):
+def products(
+    q: str = Query(default="", max_length=200),
+    category: str = Query(default="", max_length=100),
+    response: Response = None,
+):
     statement = catalog_statement()
     if q:
         statement = statement.where(Product.name.icontains(q, autoescape=True))
@@ -86,9 +90,9 @@ def products(q: str = Query(default="", max_length=200), category: str = Query(d
     with Session() as db:
         results = [product_data(product, category_name) for product, category_name in db.execute(statement)]
 
-    # Temporary TraceKestrel exercise. Only this exact empty search can fail.
-    if q == "tracekestrel-catalog-test" and not results:
-        catalog_page_count(len(results), min(12, len(results)))
+    if response is not None:
+        capacity = min(12, len(results))
+        response.headers["X-Total-Pages"] = str(result_pages(len(results), capacity))
     return results
 
 
