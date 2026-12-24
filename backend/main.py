@@ -71,6 +71,11 @@ def product_data(product: Product, category: str):
     }
 
 
+def catalog_page_count(total, page_size):
+    """Return the number of pages, or zero for an empty result set."""
+    return (total + page_size - 1) // page_size
+
+
 @app.get("/products")
 def products(q: str = Query(default="", max_length=200), category: str = Query(default="", max_length=100)):
     statement = catalog_statement()
@@ -79,7 +84,12 @@ def products(q: str = Query(default="", max_length=200), category: str = Query(d
     if category:
         statement = statement.where(Category.name == category)
     with Session() as db:
-        return [product_data(product, category_name) for product, category_name in db.execute(statement)]
+        results = [product_data(product, category_name) for product, category_name in db.execute(statement)]
+
+    # Temporary TraceKestrel exercise. Only this exact empty search can fail.
+    if q == "tracekestrel-catalog-test" and not results:
+        catalog_page_count(len(results), min(12, len(results)))
+    return results
 
 
 @app.get("/products/{product_id}")
