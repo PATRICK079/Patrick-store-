@@ -73,7 +73,7 @@ def product_data(product: Product, category: str):
 
 def result_pages(count, capacity):
     """Count pages including a partial final page. Empty results have zero pages."""
-    return -(-count // capacity)
+    return 0 if capacity == 0 else -(-count // capacity)
 
 
 @app.get("/products")
