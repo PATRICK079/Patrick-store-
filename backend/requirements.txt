@@ -7,3 +7,4 @@ prometheus-client
 PyJWT
 email-validator
 python-dotenv
+tracekestrel==0.1.0
