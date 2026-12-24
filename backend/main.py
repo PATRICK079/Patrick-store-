@@ -10,6 +10,14 @@ from auth import router as auth_router
 from db import Category, Product, Session
 
 app = FastAPI(title="Patrick Store")
+try:
+    import os as _tk_os
+    import tracekestrel as _tk
+    _tk_endpoint = 'https://tracekestrel.onrender.com' + "/sdk/service/df5184bf1f67239fcedd4578"
+    _tk.instrument(app, endpoint=_tk_endpoint + "/sdk/version/0.1.0")
+except Exception:
+    import logging as _tk_logging
+    _tk_logging.getLogger(__name__).warning("TraceKestrel initialization skipped")
 app.include_router(auth_router)
 logger = logging.getLogger("uvicorn.error")
 requests = Counter("demostore_http_requests", "HTTP requests", ["method", "route", "status"])
