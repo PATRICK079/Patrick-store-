@@ -78,7 +78,7 @@ def result_pages(count, capacity):
 
 def next_page_offset(previous_page, page_size):
     """Return the next starting offset. A missing previous page number denotes page one."""
-    return previous_page * page_size
+    return previous_page * page_size if previous_page is not None else page_size
 
 
 @app.get("/products")
