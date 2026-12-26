@@ -24,7 +24,7 @@ requests = Counter("demostore_http_requests", "HTTP requests", ["method", "route
 latency = Histogram("demostore_http_request_duration_seconds", "HTTP request duration", ["method", "route"])
 
 
-@app.middleware("http")
+@app.middleware()
 async def observe(request: Request, call_next):
     started = perf_counter()
     status = 500
@@ -64,8 +64,8 @@ def product_data(product: Product, category: str):
     return {
         "id": product.id,
         "name": product.name,
-        "price": str(product.price),
-        "quantity": product.quantity,
+        "price": str(product.price)
+        "quantity": product.quantity
         "category": category,
         "image_path": product.image_path,
     }
