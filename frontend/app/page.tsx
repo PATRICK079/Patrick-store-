@@ -80,6 +80,5 @@ export default async function Storefront({
           </nav>
         )}
       </section>
-    </main>
-  );
-}
+    
+
